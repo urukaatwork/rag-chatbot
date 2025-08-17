@@ -14,16 +14,19 @@ from llama_index.core.prompts import ChatMessage, MessageRole
 class LocalRAGPipeline:
     def __init__(self, host: str = "host.docker.internal") -> None:
         self._host = host
-        self._language = "eng"
-        self._model_name = ""
-        self._system_prompt = get_system_prompt("eng", is_rag_prompt=False)
+        self._language = "pt-br"
+        self._model_name = "gpt-oss"
+        self._system_prompt = get_system_prompt("pt-br", is_rag_prompt=False)
         self._engine = LocalChatEngine(host=host)
         self._default_model = LocalRAGModel.set(self._model_name, host=host)
         self._query_engine = None
         self._ingestion = LocalDataIngestion()
         self._vector_store = LocalVectorStore(host=host)
         Settings.llm = LocalRAGModel.set(host=host)
-        Settings.embed_model = LocalEmbedding.set(host=host)
+        # Delay embedding model initialization to avoid heavyweight downloads.
+        # Initialize the chat engine so it is ready for immediate use.
+        self.set_model()
+        self.reset_engine()
 
     def get_model_name(self):
         return self._model_name
@@ -86,6 +89,9 @@ class LocalRAGPipeline:
         return LocalEmbedding.check_model_exist(self._host, model_name)
 
     def store_nodes(self, input_files: list[str] = None) -> None:
+        # Initialize embedding model lazily when ingestion occurs
+        if input_files:
+            Settings.embed_model = Settings.embed_model or LocalEmbedding.set(host=self._host)
         self._ingestion.store_nodes(input_files=input_files)
 
     def set_chat_mode(self, system_prompt: str | None = None):
@@ -112,6 +118,9 @@ class LocalRAGPipeline:
     def query(
         self, mode: str, message: str, chatbot: list[list[str]]
     ) -> StreamingAgentChatResponse:
+        # Ensure engine is initialized
+        if self._query_engine is None:
+            self.set_engine()
         if mode == "chat":
             history = self.get_history(chatbot)
             return self._query_engine.stream_chat(message, history)

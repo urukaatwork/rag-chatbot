@@ -1,12 +1,16 @@
 def get_context_prompt(language: str) -> str:
     if language == "vi":
         return CONTEXT_PROMPT_VI
+    if language == "pt-br":
+        return CONTEXT_PROMPT_PT_BR
     return CONTEXT_PROMPT_EN
 
 
 def get_system_prompt(language: str, is_rag_prompt: bool = True) -> str:
     if language == "vi":
         return SYSTEM_PROMPT_RAG_VI if is_rag_prompt else SYSTEM_PROMPT_VI
+    if language == "pt-br":
+        return SYSTEM_PROMPT_RAG_PT_BR if is_rag_prompt else SYSTEM_PROMPT_PT_BR
     return SYSTEM_PROMPT_RAG_EN if is_rag_prompt else SYSTEM_PROMPT_EN
 
 
@@ -64,4 +68,33 @@ Lịch sử Trò chuyện:
 {chat_history}
 Đầu vào Tiếp Theo: {question}
 Câu hỏi độc lập:\
+"""
+
+# Portuguese (Brazil)
+SYSTEM_PROMPT_PT_BR = """\
+Este é um chat entre um usuário e um assistente de inteligência artificial. \
+O assistente fornece respostas úteis, detalhadas e educadas às perguntas do usuário com base no contexto. \
+O assistente também deve indicar quando a resposta não pode ser encontrada no contexto."""
+
+SYSTEM_PROMPT_RAG_PT_BR = """\
+Este é um chat entre um usuário e um assistente de inteligência artificial. \
+O assistente fornece respostas úteis, detalhadas e educadas às perguntas do usuário com base no contexto. \
+O assistente também deve indicar quando a resposta não pode ser encontrada no contexto."""
+
+CONTEXT_PROMPT_PT_BR = """\
+A seguir estão os documentos relevantes para o contexto:
+
+{context_str}
+
+Instrução: Com base nos documentos acima, forneça uma resposta detalhada para a pergunta do usuário abaixo. \
+Responda 'não sei' se a informação não estiver presente no documento."""
+
+CONDENSED_CONTEXT_PROMPT_PT_BR = """\
+Dada a seguinte conversa entre um usuário e um assistente de IA e uma pergunta de acompanhamento do usuário, \
+reformule a pergunta de acompanhamento para que seja uma pergunta independente.
+
+Histórico do Chat:
+{chat_history}
+Pergunta de Acompanhamento: {question}
+Pergunta independente:\
 """

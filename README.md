@@ -107,6 +107,16 @@ or
 python -m rag_chatbot --host localhost
 ```
 
+#### Run Locally with Ollama
+
+- Start Ollama: `ollama serve` (listens on `localhost:11434`).
+- Verify: `curl http://localhost:11434/api/tags` returns JSON.
+- Launch the app: `python -m rag_chatbot --host localhost`
+- In the UI, choose your model (e.g., `llama3:8b-instruct-q8_0`); click "Pull Model" if it’s not installed.
+
+Environment toggle:
+- `GRADIO_PATCHES=0` disables small runtime patches that smooth over schema and localhost checks.
+
 - Using Ngrok
 
 ```bash

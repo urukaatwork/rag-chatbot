@@ -4,6 +4,8 @@ from llama_index.core import PromptTemplate
 def get_query_gen_prompt(language: str):
     if language == "vi":
         return query_gen_prompt_vi
+    if language == "pt-br":
+        return query_gen_prompt_pt_br
     return query_gen_prompt_en
 
 
@@ -29,4 +31,16 @@ query_gen_prompt_en = PromptTemplate(
     "- Free of ambiguity and vagueness\n"
     "- Useful for retrieving accurate and relevant search results\n"
     "### Generated Queries:\n"
+)
+
+query_gen_prompt_pt_br = PromptTemplate(
+    "Você é um gerador de consultas de pesquisa habilidoso, dedicado a fornecer consultas precisas e relevantes que sejam concisas, específicas e sem ambiguidades.\n"
+    "Gere {num_queries} consultas de pesquisa únicas e diversas, uma por linha, relacionadas à seguinte consulta de entrada:\n"
+    "### Consulta Original: {query}\n"
+    "### Forneça consultas de pesquisa que sejam:\n"
+    "- Relevantes para a consulta original\n"
+    "- Bem definidas e específicas\n"
+    "- Livres de ambiguidades e vaguezas\n"
+    "- Úteis para recuperar resultados de pesquisa precisos e relevantes\n"
+    "### Consultas Geradas:\n"
 )
